@@ -1,8 +1,8 @@
 import {defineField, defineType} from 'sanity'
 
 /**
- * One document for the whole site (opened from «Налаштування сайту»).
- * An empty field keeps the value the site already shows.
+ * One document «Налаштування сайту»: contacts, social links, Google reviews
+ * and the video business card. Empty fields fall back to the site defaults.
  */
 export default defineType({
   name: 'siteSettings',
@@ -10,62 +10,65 @@ export default defineType({
   type: 'document',
   groups: [
     {name: 'contacts', title: 'Контакти', default: true},
-    {name: 'socials', title: 'Соцмережі'},
-    {name: 'media', title: 'Відео та відгуки'},
+    {name: 'social', title: 'Соцмережі'},
+    {name: 'trust', title: 'Відгуки й відео'},
   ],
   fields: [
     defineField({
       name: 'phone',
+      group: 'contacts',
       title: 'Телефон',
-      description: 'Наприклад +380 66 255 54 86. Порожньо — поточний номер на сайті.',
+      description: 'Напр. +380 66 255 54 86',
       type: 'string',
-      group: 'contacts',
-      validation: (rule) =>
-        rule.custom((v?: string) =>
-          !v || v.replace(/\D/g, '').length >= 10 ? true : 'Перевірте номер: замало цифр',
-        ),
     }),
-    defineField({name: 'email', title: 'E-mail', type: 'string', group: 'contacts', validation: (rule) => rule.email()}),
     defineField({
-      name: 'telegram',
-      title: 'Telegram',
-      description: 'Посилання t.me на канал, групу або особистий акаунт.',
-      type: 'url',
+      name: 'email',
       group: 'contacts',
+      title: 'E-mail',
+      type: 'string',
+      validation: (r) => r.email(),
     }),
-    defineField({name: 'facebook', title: 'Facebook', type: 'url', group: 'socials'}),
-    defineField({name: 'instagram', title: 'Instagram', type: 'url', group: 'socials'}),
-    defineField({name: 'linkedin', title: 'LinkedIn', type: 'url', group: 'socials'}),
-    defineField({name: 'youtube', title: 'YouTube', type: 'url', group: 'socials'}),
-    defineField({name: 'tiktok', title: 'TikTok', type: 'url', group: 'socials'}),
+    ...(
+      [
+        ['telegram', 'Telegram'],
+        ['facebook', 'Facebook'],
+        ['linkedin', 'LinkedIn'],
+        ['youtube', 'YouTube'],
+        ['instagram', 'Instagram'],
+        ['tiktok', 'TikTok'],
+      ] as const
+    ).map(([name, title]) =>
+      defineField({
+        name,
+        group: 'social',
+        title,
+        description: 'Порожньо — іконка не показується на сайті',
+        type: 'url',
+      }),
+    ),
     defineField({
       name: 'googleReviewsUrl',
-      title: 'Профіль у Google (відгуки)',
-      description:
-        'Посилання на профіль компанії в Google Maps. Поки поле порожнє, кнопки «Відгуки в Google» на сайті немає.',
+      group: 'trust',
+      title: 'Посилання на відгуки Google (Google Мій бізнес)',
+      description: 'Кнопка «Відгуки в Google» зʼявиться у футері та на сторінці контактів',
       type: 'url',
-      group: 'media',
     }),
     defineField({
-      name: 'videoUrl',
-      title: 'Відео-візитка (YouTube)',
-      description: 'Посилання на відео YouTube. Поки поле порожнє, блоку з відео на головній немає.',
-      type: 'url',
-      group: 'media',
-    }),
-    defineField({
-      name: 'videoTitle',
-      title: 'Назва відео',
-      description: 'Підпис під відео на головній і назва для Google.',
-      type: 'localizedString',
-      group: 'media',
-    }),
-    defineField({
-      name: 'videoUploadDate',
-      title: 'Дата публікації відео на YouTube',
-      description: 'Потрібна Google, щоб показати відео в пошуку.',
-      type: 'date',
-      group: 'media',
+      name: 'videoCard',
+      group: 'trust',
+      title: 'Відеовізитка на головній',
+      type: 'object',
+      fields: [
+        defineField({name: 'url', title: 'Посилання YouTube', type: 'url'}),
+        defineField({name: 'title', title: 'Заголовок', type: 'localizedString'}),
+        defineField({name: 'caption', title: 'Підпис', type: 'localizedText'}),
+        defineField({
+          name: 'uploadDate',
+          title: 'Дата публікації відео на YouTube',
+          description: 'Потрібна Google для мікророзмітки відео',
+          type: 'date',
+        }),
+      ],
     }),
   ],
   preview: {prepare: () => ({title: 'Налаштування сайту'})},

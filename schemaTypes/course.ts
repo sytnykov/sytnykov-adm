@@ -67,6 +67,23 @@ export default defineType({
       validation: (rule: Rule) => rule.required(),
     }),
     defineField({
+      name: 'seoTitle',
+      group: 'main',
+      title: 'SEO-заголовок (необовʼязково)',
+      description: 'Для Google, до 60 символів. Якщо порожньо — береться назва.',
+      type: 'localizedString',
+      validation: (rule) => rule.custom((v?: {uk?: string; ru?: string}) =>
+        [v?.uk, v?.ru].some((s) => (s?.length ?? 0) > 65) ? 'Довше 65 символів — Google обріже' : true,
+      ).warning(),
+    }),
+    defineField({
+      name: 'seoDescription',
+      group: 'main',
+      title: 'SEO-опис (необовʼязково)',
+      description: 'Для Google, 120–160 символів. Якщо порожньо — береться опис або початок тексту.',
+      type: 'localizedText',
+    }),
+    defineField({
       name: 'courseType',
       group: 'main',
       title: 'Тип курсу',
@@ -111,7 +128,7 @@ export default defineType({
         defineArrayMember({type: 'courseWhyBlock'}),
         defineArrayMember({type: 'courseTrainerBlock'}),
         defineArrayMember({type: 'courseProgramBlock'}),
-        defineArrayMember({type: 'courseProgramTreeBlock'}),
+        defineArrayMember({type: 'courseCurriculumBlock'}),
         defineArrayMember({type: 'courseFormatBlock'}),
         defineArrayMember({type: 'coursePackagesBlock'}),
         defineArrayMember({type: 'courseReviewsBlock'}),
