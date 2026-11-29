@@ -100,6 +100,35 @@ export const courseAudienceBlock = defineType({
   preview: ukTitle('title.uk', '3. Для кого курс'),
 })
 
+export const coursePainsBlock = defineType({
+  name: 'coursePainsBlock',
+  title: '3а. Болі та страхи аудиторії',
+  type: 'object',
+  fields: [
+    title('Що болить і чого бояться юристи'),
+    defineField({name: 'lead', title: 'Вступ', type: 'localizedText'}),
+    defineField({
+      name: 'items',
+      title: 'Болі / страхи',
+      description: '3–6 пунктів: що болить у ЦА і що саме дає курс',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'pain',
+          fields: [
+            defineField({name: 'pain', title: 'Біль / страх', type: 'localizedText', validation: (r) => r.required()}),
+            defineField({name: 'solution', title: 'Що дає курс', type: 'localizedText'}),
+          ],
+          preview: {select: {title: 'pain.uk', subtitle: 'solution.uk'}},
+        }),
+      ],
+      validation: (r) => r.max(9),
+    }),
+  ],
+  preview: ukTitle('title.uk', '3а. Болі та страхи'),
+})
+
 export const courseWhyBlock = defineType({
   name: 'courseWhyBlock',
   title: '+ Особливість курсу / чому обрати нас',
@@ -184,6 +213,99 @@ export const courseProgramBlock = defineType({
     }),
   ],
   preview: ukTitle('title.uk', '5. Програма'),
+})
+
+/* Hierarchical program (e.g. «Блок 1»): weeks → modules → sections → segments → nuances */
+const desc = defineField({name: 'text', title: 'Опис (2–3 речення)', type: 'localizedText'})
+const nuance = defineArrayMember({
+  type: 'object',
+  name: 'curriculumNuance',
+  title: 'Нюанс / сценарій',
+  fields: [
+    defineField({name: 'title', title: 'Назва', type: 'localizedString', validation: (r) => r.required()}),
+    desc,
+    defineField({name: 'optional', title: 'Необовʼязковий', type: 'boolean', initialValue: false}),
+  ],
+  preview: {select: {title: 'title.uk'}},
+})
+const segment = defineArrayMember({
+  type: 'object',
+  name: 'curriculumSegment',
+  title: 'Сегмент',
+  fields: [
+    defineField({name: 'title', title: 'Назва', type: 'localizedString', description: 'Напр. «Сегмент 1.1. Принципи ЗАП як норми прямої дії»', validation: (r) => r.required()}),
+    desc,
+    defineField({name: 'nuances', title: 'Нюанси / сценарії', type: 'array', of: [nuance]}),
+    defineField({name: 'note', title: 'Примітка-перехід', type: 'localizedString', description: 'Напр. «Перехід до Тижня 3»'}),
+  ],
+  preview: {select: {title: 'title.uk', subtitle: 'text.uk'}},
+})
+
+export const courseCurriculumBlock = defineType({
+  name: 'courseCurriculumBlock',
+  title: '5. Програма — ієрархічна (тижні → модулі → секції → сегменти)',
+  type: 'object',
+  fields: [
+    title('Програма курсу'),
+    defineField({name: 'intro', title: 'Вступ під заголовком', type: 'localizedText'}),
+    defineField({
+      name: 'weeks',
+      title: 'Тижні',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'curriculumWeek',
+          title: 'Тиждень',
+          fields: [
+            defineField({name: 'title', title: 'Назва', type: 'localizedString', description: 'Напр. «Тиждень 1. Анатомія адміністративного органу…»', validation: (r) => r.required()}),
+            defineField({name: 'goal', title: 'Мета тижня', type: 'localizedText'}),
+            defineField({
+              name: 'modules',
+              title: 'Модулі',
+              type: 'array',
+              of: [
+                defineArrayMember({
+                  type: 'object',
+                  name: 'curriculumModule',
+                  title: 'Модуль',
+                  fields: [
+                    defineField({name: 'title', title: 'Назва', type: 'localizedString', validation: (r) => r.required()}),
+                    defineField({name: 'paid', title: 'Платний (додатковий) модуль', type: 'boolean', initialValue: false}),
+                    defineField({
+                      name: 'sections',
+                      title: 'Секції',
+                      description: 'Якщо модуль без секцій — додайте сегменти нижче',
+                      type: 'array',
+                      of: [
+                        defineArrayMember({
+                          type: 'object',
+                          name: 'curriculumSection',
+                          title: 'Секція',
+                          fields: [
+                            defineField({name: 'title', title: 'Назва', type: 'localizedString', validation: (r) => r.required()}),
+                            defineField({name: 'segments', title: 'Сегменти', type: 'array', of: [segment]}),
+                          ],
+                          preview: {select: {title: 'title.uk'}},
+                        }),
+                      ],
+                    }),
+                    defineField({name: 'segments', title: 'Сегменти без секції', type: 'array', of: [segment]}),
+                  ],
+                  preview: {
+                    select: {title: 'title.uk', paid: 'paid'},
+                    prepare: ({title, paid}: {title?: string; paid?: boolean}) => ({title, subtitle: paid ? 'Платний модуль' : ''}),
+                  },
+                }),
+              ],
+            }),
+          ],
+          preview: {select: {title: 'title.uk', subtitle: 'goal.uk'}},
+        }),
+      ],
+    }),
+  ],
+  preview: ukTitle('title.uk', '5. Програма — ієрархічна'),
 })
 
 export const courseFormatBlock = defineType({
@@ -383,68 +505,15 @@ export const courseGalleryBlock = defineType({
   preview: ukTitle('title.uk', '+ Фотогалерея'),
 })
 
-export const coursePainsBlock = defineType({
-  name: 'coursePainsBlock',
-  title: '+ Болі та страхи / заперечення',
-  type: 'object',
-  fields: [
-    defineField({
-      name: 'title',
-      title: 'Заголовок блоку',
-      type: 'localizedString',
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: 'items',
-      title: 'Пункти (болі, страхи, заперечення аудиторії)',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'pain',
-          fields: [
-            defineField({name: 'title', title: 'Біль / заперечення', type: 'localizedString', validation: (r) => r.required()}),
-            defineField({name: 'text', title: 'Відповідь курсу (необов’язково)', type: 'localizedText'}),
-          ],
-          preview: {select: {title: 'title.uk'}},
-        }),
-      ],
-      validation: (r) => r.min(1),
-    }),
-  ],
-  preview: ukTitle('title.uk', '+ Болі та страхи'),
-})
-
-export const courseProgramTreeBlock = defineType({
-  name: 'courseProgramTreeBlock',
-  title: '+ Ієрархічна програма',
-  type: 'object',
-  description:
-    'Дерево програми (тиждень → модуль → секція → сегмент → нюанс). Саму програму створіть у розділі «Ієрархічні програми» і оберіть тут. Поки програма не опублікована, блок на сайті не показується.',
-  fields: [
-    title(),
-    defineField({
-      name: 'program',
-      title: 'Програма',
-      type: 'reference',
-      to: [{type: 'programTree'}],
-      weak: true,
-      validation: (r) => r.required(),
-    }),
-  ],
-  preview: {
-    select: {t: 'title.uk', p: 'program.title.uk'},
-    prepare: ({t, p}: {t?: string; p?: string}) => ({title: '+ Ієрархічна програма', subtitle: t || p || ''}),
-  },
-})
-
 export const COURSE_BLOCKS = [
   courseHeroBlock,
   courseResultsBlock,
   courseAudienceBlock,
+  coursePainsBlock,
   courseWhyBlock,
   courseTrainerBlock,
   courseProgramBlock,
+  courseCurriculumBlock,
   courseFormatBlock,
   coursePackagesBlock,
   courseReviewsBlock,
@@ -452,6 +521,4 @@ export const COURSE_BLOCKS = [
   courseVideoBlock,
   courseTextImageBlock,
   courseGalleryBlock,
-  coursePainsBlock,
-  courseProgramTreeBlock,
 ]

@@ -2,9 +2,8 @@ import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
-import {programTreeTemplates} from './schemaTypes/programTree'
 
-/** One settings document for the whole site, always the same id. */
+// «Налаштування сайту» is a single document: always open the same one
 const SINGLETONS = new Set(['siteSettings'])
 
 export default defineConfig({
@@ -18,12 +17,12 @@ export default defineConfig({
     structureTool({
       structure: (S) =>
         S.list()
-          .title('Вміст')
+          .title('Контент')
           .items([
             S.listItem()
               .title('Налаштування сайту')
               .id('siteSettings')
-              .child(S.document().schemaType('siteSettings').documentId('siteSettings').title('Налаштування сайту')),
+              .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
             S.divider(),
             ...S.documentTypeListItems().filter((item) => !SINGLETONS.has(item.getId() ?? '')),
           ]),
@@ -33,18 +32,14 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    // no "create new" for the singleton; the Block 1 draft is one click away
-    templates: (templates) => [
-      ...templates.filter(({schemaType}) => !SINGLETONS.has(schemaType)),
-      ...programTreeTemplates,
-    ],
+    // no «create new» for singletons
+    templates: (templates) => templates.filter(({schemaType}) => !SINGLETONS.has(schemaType)),
   },
 
   document: {
-    // the settings document can be edited and published, not duplicated or deleted
-    actions: (actions, {schemaType}) =>
-      SINGLETONS.has(schemaType)
-        ? actions.filter(({action}) => action && ['publish', 'discardChanges', 'restore'].includes(action))
-        : actions,
+    actions: (input, context) =>
+      SINGLETONS.has(context.schemaType)
+        ? input.filter(({action}) => action && ['publish', 'discardChanges', 'restore'].includes(action))
+        : input,
   },
 })

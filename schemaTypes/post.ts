@@ -55,6 +55,21 @@ export default defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'seoTitle',
+      title: 'SEO-заголовок (необовʼязково)',
+      description: 'Для Google, до 60 символів. Якщо порожньо — береться назва.',
+      type: 'localizedString',
+      validation: (rule) => rule.custom((v?: {uk?: string; ru?: string}) =>
+        [v?.uk, v?.ru].some((s) => (s?.length ?? 0) > 65) ? 'Довше 65 символів — Google обріже' : true,
+      ).warning(),
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'SEO-опис (необовʼязково)',
+      description: 'Для Google, 120–160 символів. Якщо порожньо — береться опис або початок тексту.',
+      type: 'localizedText',
+    }),
+    defineField({
       name: 'content',
       title: 'Контент',
       type: 'localizedBlockContent',

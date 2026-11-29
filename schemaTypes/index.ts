@@ -12,9 +12,8 @@ import application from './application'
 import localizedText from './localizedText'
 import trainer from './trainer'
 import programScheme from './programScheme'
-import thanksLetter from './thanksLetter'
 import siteSettings from './siteSettings'
-import {programNodes, programTree} from './programTree'
+import thanksLetter from './thanksLetter'
 import {COURSE_BLOCKS} from './courseBlocks'
 
 export const schemaTypes = [
@@ -32,9 +31,7 @@ export const schemaTypes = [
   localizedText,
   trainer,
   programScheme,
-  thanksLetter,
   siteSettings,
-  programTree,
-  ...programNodes,
+  thanksLetter,
   ...COURSE_BLOCKS,
 ]
