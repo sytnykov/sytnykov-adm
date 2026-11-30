@@ -1,9 +1,9 @@
 import {defineField, defineType} from 'sanity'
 
-/** One letter of gratitude: shown on the «Досвід» page, hidden while there are none. */
+/** One letter of gratitude or award: shown on the «Досвід» page, hidden while there are none. */
 export default defineType({
   name: 'thanksLetter',
-  title: 'Листи вдячності',
+  title: 'Подяки та нагороди',
   type: 'document',
   fields: [
     defineField({
@@ -15,13 +15,13 @@ export default defineType({
     defineField({
       name: 'author',
       title: 'Від кого',
-      description: 'Організація або людина, наприклад «Київська обласна рада адвокатів».',
-      type: 'string',
+      description: 'Організація або людина, наприклад «Національна асоціація адвокатів України».',
+      type: 'localizedString',
     }),
     defineField({
       name: 'caption',
       title: 'Підпис',
-      description: 'Необов’язково: за що подяка, рік.',
+      description: 'За що подяка чи нагорода і рік, наприклад «З нагоди Дня адвокатури, 2020».',
       type: 'localizedString',
     }),
     defineField({
@@ -32,9 +32,9 @@ export default defineType({
     }),
   ],
   preview: {
-    select: {author: 'author', caption: 'caption.uk', media: 'image'},
+    select: {author: 'author.uk', caption: 'caption.uk', media: 'image'},
     prepare: ({author, caption, media}) => ({
-      title: author || caption || 'Лист вдячності',
+      title: author || caption || 'Подяка',
       subtitle: author ? caption : undefined,
       media,
     }),
